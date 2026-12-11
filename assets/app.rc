@@ -1,0 +1,91 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+1 ICON "lingua.ico"
+1 RT_MANIFEST "Lingua.manifest"
+100 DIALOGEX 0,0,354,268
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN
+EXSTYLE WS_EX_CONTROLPARENT | WS_EX_APPWINDOW
+CAPTION "Lingua"
+FONT 9,"Segoe UI"
+BEGIN
+ ICON 1, -1, 13,10,20,20
+ LTEXT "L I N G U A",-1,39,9,180,12
+ LTEXT "Системный перевод и ввод",-1,39,21,240,12
+ CONTROL "",110,"SysTabControl32", WS_TABSTOP | WS_CLIPSIBLINGS,8,42,338,194
+ DEFPUSHBUTTON "Сохранить",IDOK,205,245,69,16
+ PUSHBUTTON "Закрыть",IDCANCEL,279,245,67,16
+END
+101 DIALOGEX 0,0,322,164
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9,"Segoe UI"
+BEGIN
+ LTEXT "Исходный язык",-1,6,6,142,10
+ LTEXT "Язык перевода",-1,165,6,150,10
+ COMBOBOX 201,6,20,149,90,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+ COMBOBOX 202,165,20,149,90,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+ LTEXT "Движок",-1,6,45,138,10
+ LTEXT "Модель Ollama",-1,165,45,146,10
+ COMBOBOX 203,6,58,149,70,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+ EDITTEXT 204,165,58,149,15,ES_AUTOHSCROLL
+ LTEXT "Порт Ollama",-1,6,82,140,10
+ LTEXT "Порт LibreTranslate",-1,165,82,149,10
+ EDITTEXT 205,6,95,149,15,ES_NUMBER
+ EDITTEXT 206,165,95,149,15,ES_NUMBER
+ LTEXT "Сервер: 127.0.0.1. Словарь переводит только известные записи. Для произвольного текста нужен локальный сервер.",-1,6,122,308,34
+END
+102 DIALOGEX 0,0,322,164
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9,"Segoe UI"
+BEGIN
+ AUTOCHECKBOX "Перевод выделения по горячей клавише",211,6,5,305,13
+ AUTOCHECKBOX "Live · заменять завершённое предложение после паузы",212,6,24,309,14
+ AUTOCHECKBOX "T9 · показывать варианты рядом с курсором",213,6,44,309,13
+ AUTOCHECKBOX "Исправления",214,16,63,93,13
+ AUTOCHECKBOX "Дополнения",215,116,63,91,13
+ AUTOCHECKBOX "Следующее слово",216,216,63,100,13
+ LTEXT "Для работы в редакторе выберите Lingua в Win+Пробел. Текст защищённых полей пропускается. История не ведётся.",-1,6,92,307,31
+ PUSHBUTTON "Включить профиль Lingua",217,6,131,144,18
+END
+103 DIALOGEX 0,0,322,164
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9,"Segoe UI"
+BEGIN
+ LTEXT "Тема",-1,6,5,143,10
+ COMBOBOX 221,6,18,151,78,CBS_DROPDOWNLIST | WS_TABSTOP
+ PUSHBUTTON "Цвет стекла…",222,171,17,141,16
+ LTEXT "Плотность стекла",-1,6,48,149,12
+ CONTROL "",223,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,6,62,307,18
+ LTEXT "Блики и преломление",-1,6,89,150,12
+ CONTROL "",224,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,6,104,307,18
+ PUSHBUTTON "Предпросмотр",225,6,137,110,17
+END
+104 DIALOGEX 0,0,322,164
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9,"Segoe UI"
+BEGIN
+ LTEXT "Перевести выделение",-1,6,11,155,12
+ CONTROL "",231,"msctls_hotkey32",WS_TABSTOP | WS_BORDER,172,8,140,16
+ LTEXT "Переключить Live",-1,6,40,158,12
+ CONTROL "",232,"msctls_hotkey32",WS_TABSTOP | WS_BORDER,172,37,140,16
+ LTEXT "Переключить T9",-1,6,69,158,12
+ CONTROL "",233,"msctls_hotkey32",WS_TABSTOP | WS_BORDER,172,66,140,16
+ LTEXT "Нажмите сочетание: буква A–Z или функциональная клавиша с Ctrl, Shift или Alt. Конфликт проверяется при сохранении.",-1,6,103,301,39
+END
+105 DIALOGEX 0,0,322,164
+STYLE DS_SETFONT | DS_CONTROL | WS_CHILD
+FONT 9,"Segoe UI"
+BEGIN
+ LISTBOX 240,6,4,308,63,LBS_NOTIFY | WS_BORDER | WS_VSCROLL | WS_TABSTOP
+ LTEXT "English",-1,6,74,67,10
+ LTEXT "Русский",-1,85,74,67,10
+ LTEXT "Polski",-1,164,74,67,10
+ LTEXT "Українська",-1,243,74,67,10
+ EDITTEXT 241,6,87,72,16,ES_AUTOHSCROLL
+ EDITTEXT 242,85,87,72,16,ES_AUTOHSCROLL
+ EDITTEXT 243,164,87,72,16,ES_AUTOHSCROLL
+ EDITTEXT 244,243,87,71,16,ES_AUTOHSCROLL
+ PUSHBUTTON "Добавить",245,6,112,76,16
+ PUSHBUTTON "Удалить",246,88,112,76,16
+ LTEXT "Сохраняются только добавленные вами слова и выражения.",-1,6,142,309,16
+END

@@ -1,0 +1,43 @@
+name: Windows native build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and test x64
+        shell: pwsh
+        run: |
+          cmake -S . -B out -A x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build out --config Release --parallel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ctest --test-dir out -C Release --output-on-failure --timeout 60
+      - name: Build and test 32-bit text service
+        shell: pwsh
+        run: |
+          cmake -S . -B out32 -A Win32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build out32 --config Release --target tip_tests --parallel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ctest --test-dir out32 -C Release -R tip_lifetime_privacy --output-on-failure
+      - name: Package native installer
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          & $nsis "/DBIN64=$PWD\out\Release" "/DBIN32=$PWD\out32\Release" "/DPACKAGE=$PWD\Lingua-Setup-x64.exe" installer\Lingua.nsi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path "$PWD\Lingua-Setup-x64.exe")) { throw "Installer missing" }
+      - name: Verify install and removal on disposable runner
+        shell: powershell
+        run: .\tests\install-cycle.ps1 -Setup "$PWD\Lingua-Setup-x64.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lingua-Windows-x64
+          path: Lingua-Setup-x64.exe
