@@ -49,7 +49,7 @@ static constexpr const wchar_t* corpus[]={
  L"доброго ранку|щиро дякую|як справи|до зустрічі завтра|гарного дня|надішли мені повідомлення|дай мені знати|ми можемо зустрітися завтра|зустріч починається сьогодні|привіт світе|я працюю над проєктом|наступний крок|дякую за допомогу|о котрій годині починається зустріч|гарних вихідних|будь ласка напишіть мені|добрий вечір|переклад мова клавіатура налаштування документ приклад інформація важливий доступний запит відповідь привіт привітання проєкт робота робочий розклад сьогодні завтра ввечері застосунок розробка"};
 struct Entry{std::wstring w,prev;int rank;};
 static const auto& vocabulary(){static const auto v=[](){std::array<std::vector<Entry>,4> out;for(size_t l=0;l<4;l++){std::wstring_view s(corpus[l]);std::wstring prev;int rank=96;while(!s.empty()){auto i=s.find_first_of(L" |");auto w=lower(s.substr(0,i));out[l].push_back({w,prev,rank});prev=w;if(i==s.npos)break;if(s[i]==L'|'){prev.clear();rank=std::max(1,rank-3);}s.remove_prefix(i+1);}}return out;}();return v;}
-static int distance(std::wstring_view a,std::wstring_view b){
+static int editDistance(std::wstring_view a,std::wstring_view b){
     if(a.size()>48||b.size()>48||std::abs(int(a.size())-int(b.size()))>2)return 99;
     int r[3][50]{};for(size_t j=0;j<=b.size();j++)r[0][j]=int(j);
     for(size_t i=1;i<=a.size();i++){auto* now=r[i%3];auto* last=r[(i+2)%3];now[0]=int(i);for(size_t j=1;j<=b.size();j++){now[j]=std::min({last[j]+1,now[j-1]+1,last[j-1]+(a[i-1]!=b[j-1])});if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])now[j]=std::min(now[j],r[(i+1)%3][j-2]+1);}}return r[a.size()%3][b.size()];}
@@ -58,7 +58,7 @@ std::vector<std::wstring> suggest(Lang lang,const Tail& t,DWORD flags,const Dict
     auto count=[&](const std::wstring& w,int freq,bool ctx){if(w.empty()||w==q||w.size()>48)return;int score=0;
         if(q.empty()){if(!(flags&Predict)||!ctx)return;score=500;}
         else if((flags&Complete)&&w.starts_with(q))score=420-int(w.size()-q.size())*4;
-        else if((flags&Correct)&&q.size()>2){int e=distance(q,w);if(e>(q.size()>6?2:1))return;score=305-42*e;}else return;
+        else if((flags&Correct)&&q.size()>2){int e=editDistance(q,w);if(e>(q.size()>6?2:1))return;score=305-42*e;}else return;
         score+=freq+(ctx?180:0);for(auto& p:top)if(p.second==w){p.first=std::max(score,p.first);return;}top.emplace_back(score,w);};
     for(auto& e:vocabulary()[size_t(lang)])count(e.w,e.rank,!prev.empty()&&prev==e.prev);
     for(auto& r:d.rows)count(lower(r[size_t(lang)]),145,false);
